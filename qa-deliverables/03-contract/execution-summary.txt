@@ -1,0 +1,27 @@
+Reserva360 - Ejecución de pruebas de contrato
+Fecha: 2026-12-09
+Pact: @pact-foundation/pact 16.5.0 (engines node >=20)
+Node probado: 22.20.0
+
+Comando completo: npm.cmd run test:contract
+Consumer:
+  Resultado: PASS
+  Casos: 5 exitosos, 0 fallidos
+  Evidencia: consumer-results.txt
+Provider:
+  Resultado: PASS
+  Interacciones HTTP únicas verificadas contra Inventory real: 7
+  Evidencia: provider-verification.txt
+Compatibilidad negativa:
+  Resultado: PASS
+  Pact detectó status esperado 201 frente a status real 200
+  Contrato temporal eliminado al finalizar
+
+Regresión:
+  Comando: npm.cmd run test:integration
+  Resultado: PASS
+  Casos: 6 exitosos, 0 fallidos
+  Evidencia: ../02-integration/jest-results.json
+
+No se modificó lógica de negocio.
+Advertencia reportada por npm install: 18 vulnerabilidades moderadas en el árbol instalado; no se ejecutó remediación.

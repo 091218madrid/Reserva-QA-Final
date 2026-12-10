@@ -1,0 +1,55 @@
+{
+  "scenario": "PERF-02 Load Test",
+  "sourceSummary": "load-summary.json",
+  "sourceConsole": "load-console.txt",
+  "consoleThresholdResult": "PASS",
+  "k6ProcessExitCode": 0,
+  "measurements": {
+    "http_req_failed_rate": 0,
+    "get_rooms_duration_p95_ms": 6.8582,
+    "booking_duration_p95_ms": 9.97566,
+    "checks_rate": 1,
+    "unexpected_response_rate": 0
+  },
+  "thresholds": [
+    {
+      "metric": "http_req_failed",
+      "condition": "rate < 0.01",
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "get_rooms_duration",
+      "condition": "p(95) < 800 ms",
+      "observed": 6.8582,
+      "passed": true
+    },
+    {
+      "metric": "booking_duration",
+      "condition": "p(95) < 1500 ms",
+      "observed": 9.97566,
+      "passed": true
+    },
+    {
+      "metric": "checks",
+      "condition": "rate > 0.99",
+      "observed": 1,
+      "passed": true
+    },
+    {
+      "metric": "unexpected_response_rate",
+      "condition": "rate < 0.01",
+      "observed": 0,
+      "passed": true
+    }
+  ],
+  "rawSummaryExportThresholdFlags": {
+    "http_req_failed": false,
+    "get_rooms_duration": false,
+    "booking_duration": false,
+    "checks": false,
+    "unexpected_response_rate": false
+  },
+  "rawFlagMeaning": "In k6 v2.4.0 the summary-export threshold booleans represent LastFailed: false means the threshold passed; true means it failed.",
+  "note": "The raw flags are preserved unchanged. The k6 console displayed PASS for all thresholds and exited 0; false flags are consistent with those results."
+}

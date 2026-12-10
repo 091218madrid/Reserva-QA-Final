@@ -1,0 +1,2 @@
+PASS: 7 interacciones verificadas contra Inventory API real
+PASS: Pact detectó incompatibilidad controlada (esperado 201, proveedor 200)

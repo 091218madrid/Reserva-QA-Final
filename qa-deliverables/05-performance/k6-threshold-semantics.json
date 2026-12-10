@@ -1,0 +1,23 @@
+{
+  "k6Version": "v2.4.0",
+  "binaryCommit": "dd9395906d",
+  "source": "https://github.com/grafana/k6/blob/v2.4.0/metrics/thresholds.go",
+  "sourceSemantics": "Threshold.run sets LastFailed to the inverse of the threshold result. The legacy summary export serializes this failure state.",
+  "controlledLocalRuns": [
+    {
+      "case": "passing-threshold",
+      "checksPasses": 1,
+      "checksFails": 0,
+      "summaryThresholdBoolean": false,
+      "exitCode": 0
+    },
+    {
+      "case": "failing-threshold",
+      "checksPasses": 0,
+      "checksFails": 1,
+      "summaryThresholdBoolean": true,
+      "exitCode": 99
+    }
+  ],
+  "conclusion": "For k6 v2.4.0 summary-export, false means the threshold did not fail; true means it failed. Existing Load raw evidence with false flags and process exit 0 is consistent with PASS."
+}

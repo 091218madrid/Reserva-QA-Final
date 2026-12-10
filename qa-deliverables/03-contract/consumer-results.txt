@@ -1,0 +1,15 @@
+▶ Pact consumer contract - Booking API contra Inventory API
+  ✔ CTR-01: consulta exitosa de disponibilidad HTTP 200 (652.9412ms)
+  ✔ CTR-02: habitación inexistente HTTP 404 (571.3597ms)
+  ✔ CTR-03: conflicto al reservar HTTP 409 (658.9068ms)
+  ✔ CTR-04: reserva de inventario exitosa HTTP 200 (624.2221ms)
+  ✔ CTR-05: el consumidor recibe y valida el error estructurado del proveedor (652.1785ms)
+✔ Pact consumer contract - Booking API contra Inventory API (3161.2639ms)
+ℹ tests 5
+ℹ suites 1
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4272.9079

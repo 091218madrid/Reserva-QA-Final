@@ -1,0 +1,18 @@
+Reserva360 - Ejecución de pruebas de integración
+Fecha: 2026-12-09
+Comando: npm.cmd run test:integration
+Resultado global: PASS
+Suites: 1 exitosa, 0 fallidas
+Pruebas: 6 exitosas, 0 fallidas
+Inventario aislado: http://127.0.0.1:4101
+Booking aislado: http://127.0.0.1:4102
+Evidencia JSON: qa-deliverables/02-integration/jest-results.json
+
+INT-01 PASS
+INT-02 PASS
+INT-03 PASS
+INT-04 PASS
+INT-05 PASS
+INT-06 PASS
+
+Defectos funcionales: ninguno observado.

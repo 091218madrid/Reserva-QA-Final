@@ -1,0 +1,18 @@
+Reserva360 - Ejecución UI/E2E
+Comando: npm.cmd run test:ui
+Resultado: PASS
+Pruebas: 5 exitosas, 0 fallidas
+Workers: 1
+Browser: Chromium mediante Google Chrome instalado en Windows
+Servicios reales: Gateway/UI 4500, Booking API 4502, Inventory API 4501
+Estado: servicios reiniciados entre pruebas
+HTML: qa-deliverables/04-ui-e2e/html-report/index.html
+JSON: qa-deliverables/04-ui-e2e/results.json
+Capturas y traces: no generados; no hubo fallos
+
+Regresiones ejecutadas posteriormente:
+Integración: PASS, 6/6
+Contratos consumidor: PASS, 5/5
+Contratos proveedor: PASS, 7/7 interacciones
+
+No se modificó lógica de negocio.

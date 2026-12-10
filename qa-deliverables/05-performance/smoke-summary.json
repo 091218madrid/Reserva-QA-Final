@@ -1,0 +1,179 @@
+{
+    "metrics": {
+        "http_req_waiting": {
+            "p(95)": 10.77534,
+            "p(99)": 28.253875000000043,
+            "avg": 6.443395000000003,
+            "min": 1.1766,
+            "med": 5.0169,
+            "max": 106.334,
+            "p(90)": 10.009310000000001
+        },
+        "iteration_duration": {
+            "avg": 1015.5064864406781,
+            "min": 1005.3723,
+            "med": 1014.2027,
+            "max": 1159.5082,
+            "p(90)": 1019.3288,
+            "p(95)": 1020.97534,
+            "p(99)": 1079.8869020000002
+        },
+        "http_req_failed": {
+            "fails": 120,
+            "passes": 0,
+            "value": 0
+        },
+        "checks": {
+            "passes": 120,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(99)": 29.254364000000045,
+            "avg": 6.8984366666666626,
+            "min": 1.2723,
+            "med": 5.3464,
+            "max": 107.0637,
+            "p(90)": 10.71752,
+            "p(95)": 11.473064999999998
+        },
+        "http_req_tls_handshaking": {
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "avg": 0
+        },
+        "http_req_sending": {
+            "min": 0,
+            "med": 0,
+            "max": 2.0844,
+            "p(90)": 0,
+            "p(95)": 0.525045,
+            "p(99)": 0.9545640000000009,
+            "avg": 0.05156583333333333
+        },
+        "http_req_receiving": {
+            "p(95)": 0.9758249999999999,
+            "p(99)": 1.032478,
+            "avg": 0.4034758333333334,
+            "min": 0,
+            "med": 0.3451,
+            "max": 1.0412,
+            "p(90)": 0.9067600000000003
+        },
+        "data_sent": {
+            "count": 17630,
+            "rate": 293.8243550404578
+        },
+        "http_req_duration": {
+            "avg": 6.8984366666666626,
+            "min": 1.2723,
+            "med": 5.3464,
+            "max": 107.0637,
+            "p(90)": 10.71752,
+            "p(95)": 11.473064999999998,
+            "p(99)": 29.254364000000045
+        },
+        "http_req_connecting": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "avg": 0.01662,
+            "min": 0,
+            "med": 0,
+            "max": 1.9944
+        },
+        "functional_rejections": {
+            "rate": 0.9666371294581142,
+            "count": 58
+        },
+        "unexpected_response_rate": {
+            "passes": 0,
+            "fails": 120,
+            "value": 0
+        },
+        "http_req_blocked": {
+            "min": 0,
+            "med": 0,
+            "max": 5.9575,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "avg": 0.04964583333333333
+        },
+        "successful_bookings": {
+            "count": 2,
+            "rate": 0.03333231480890049
+        },
+        "functional_rejection_rate": {
+            "passes": 58,
+            "fails": 2,
+            "value": 0.9666666666666667
+        },
+        "vus_max": {
+            "max": 1,
+            "value": 1,
+            "min": 1
+        },
+        "get_rooms_duration": {
+            "avg": 5.147423333333335,
+            "min": 1.2723,
+            "med": 4.8383,
+            "max": 32.9526,
+            "p(90)": 7.53544,
+            "p(95)": 8.109164999999994,
+            "p(99)": 19.833713999999922
+        },
+        "http_reqs": {
+            "count": 120,
+            "rate": 1.9999388885340292
+        },
+        "booking_duration": {
+            "avg": 8.649450000000002,
+            "min": 2.5341,
+            "med": 6.520849999999999,
+            "max": 107.0637,
+            "p(90)": 11.11049,
+            "p(95)": 12.537419999999997,
+            "p(99)": 51.85415499999968
+        },
+        "data_received": {
+            "rate": 898.855867294215,
+            "count": 53933
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "iterations": {
+            "count": 59,
+            "rate": 0.9833032868625644
+        }
+    },
+    "root_group": {
+        "groups": {},
+        "checks": {
+            "GET rooms returns 200 with room data": {
+                "name": "GET rooms returns 200 with room data",
+                "path": "::GET rooms returns 200 with room data",
+                "id": "c01d666bc9c1eb95e6584c8d8ee80522",
+                "passes": 60,
+                "fails": 0
+            },
+            "booking is confirmed or rejected as ROOM_UNAVAILABLE": {
+                "id": "6eace8bdbc31c5785de0b019c4808f45",
+                "passes": 60,
+                "fails": 0,
+                "name": "booking is confirmed or rejected as ROOM_UNAVAILABLE",
+                "path": "::booking is confirmed or rejected as ROOM_UNAVAILABLE"
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+}
