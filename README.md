@@ -80,7 +80,7 @@ Se permite usar Playwright, Pact, Jest/Vitest, Supertest, k6 y GitHub Actions, u
 
 ## QA automatizado y CI/CD
 
-El workflow [ci-cd.yml](.github/workflows/ci-cd.yml) se ejecuta en pull requests dirigidos a `main`, en push a `main` y manualmente desde GitHub Actions. Usa Ubuntu 24.04, Node.js 22, `npm ci`, Chromium de Playwright y k6 2.4.0. Ejecuta validación JavaScript, integración, resiliencia, contratos Pact, UI/E2E y k6 Smoke. Load se añade en push a `main`; Stress y Spike se seleccionan al lanzar el workflow manualmente. Los pasos de inspección k6 y Pact Provider que canalizan salida declaran `shell: bash` y `set -euo pipefail`. La comprobación controlada confirmó exit code 0 sin `pipefail` y 1 con `pipefail`; el workflow corregido todavía requiere una ejecución remota.
+El workflow [ci-cd.yml](.github/workflows/ci-cd.yml) se ejecuta en pull requests dirigidos a `main`, en push a `main` y manualmente desde GitHub Actions. Usa Ubuntu 24.04, Node.js 22, `npm ci`, Chromium de Playwright y k6 2.4.0. Ejecuta validación JavaScript, integración, resiliencia, contratos Pact, UI/E2E y k6 Smoke. Load se añade en push a `main`; Stress y Spike se seleccionan al lanzar el workflow manualmente. Los pasos de inspección k6 y Pact Provider que canalizan salida declaran `shell: bash` y `set -euo pipefail`. Una comprobación local confirmó exit code 0 sin `pipefail` y 1 con `pipefail`. El run definitivo [48471572951](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48471572951) validó remotamente el workflow corregido y terminó `success`.
 
 Los reportes de una ejecución remota se publican como artifact `reserva360-run-<run_id>-attempt-<attempt>`. El directorio es único por run y attempt; no reutiliza evidencias del checkout ni altera las evidencias locales existentes. Los datos se aíslan mediante procesos y puertos reservados por cada suite. No se configura despliegue.
 
@@ -120,7 +120,7 @@ La reejecución de correcciones está en `qa-deliverables/08-final-corrections/r
 
 CTR-05 usa Pact para modelar GET R101 200 seguido de POST R101 404 `ROOM_NOT_FOUND`; Booking propaga el error y no registra una reserva. La prueba es un escenario contractual hipotético preparado por estado de proveedor, no un defecto observado en producción. La evidencia nueva está en `qa-deliverables/08-final-corrections/run-2026-12-10/contracts/`.
 
-Consulta el [informe final](qa-deliverables/FINAL-REPORT.md), la [auditoría final](qa-deliverables/FINAL-AUDIT.md), el [cumplimiento de rúbrica](qa-deliverables/rubric-compliance.md) y la [revisión final anterior](qa-deliverables/FINAL-REVIEW.md). La corrección de CI y el gate de resiliencia aún no cuentan con una ejecución remota de GitHub Actions.
+Consulta el [informe final](qa-deliverables/FINAL-REPORT.md), la [auditoría final](qa-deliverables/FINAL-AUDIT.md), el [cumplimiento de rúbrica](qa-deliverables/rubric-compliance.md) y la [revisión final](qa-deliverables/FINAL-REVIEW.md). El run definitivo publicado arriba incluye el gate de resiliencia y el perfil Load.
 
 ### Subir el proyecto y ejecutar GitHub Actions
 

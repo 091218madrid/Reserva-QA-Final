@@ -48,7 +48,7 @@ RES-05 pasa únicamente como prueba de caracterización: su propósito es detect
 - UI/E2E: 5/5 aprobadas.
 - Validación JavaScript: 23 archivos válidos.
 - Se añadió `npm run test:resilience` como paso secuencial del workflow después de integración. No reemplaza ni debilita los gates existentes.
-- La edición del workflow aún no se ejecutó en GitHub Actions; requiere una ejecución posterior. No se hizo commit ni push.
+- El paso de resiliencia se ejecutó satisfactoriamente en GitHub Actions, run [48471572951](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48471572951). La rama `main` contiene el commit `b24162e395be525ba9ee804d5c601f3a0b21cf6d`.
 
 ## Evidencias y reproducción
 

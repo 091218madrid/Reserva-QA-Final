@@ -90,7 +90,7 @@ Esta sección describe el estado basal inspeccionado antes de implementar las su
 - Las suites levantan servicios reales en puertos aislados; la estrategia de arranque, readiness y cierre está automatizada en los runners de prueba y CI.
 - GitHub Actions usa `ubuntu-24.04` e instala Chromium mediante Playwright. La configuración conserva Chrome local como alternativa de ejecución en Windows.
 - Los reportes k6, resultados Jest/Pact, reportes Playwright y evidencias de resiliencia se almacenan bajo rutas versionadas por fase o por run; el workflow los publica como artifacts.
-- El workflow contempla integración, contrato, UI/E2E, resiliencia y perfiles k6 condicionados. La versión local con las correcciones finales no tiene aún una ejecución remota.
+- El workflow contempla integración, contrato, UI/E2E, resiliencia y perfiles k6 condicionados. La versión definitiva se ejecutó en GitHub Actions en el run [48471572951](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48471572951), con conclusión `success`.
 
 ## Cuestiones pendientes
 

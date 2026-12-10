@@ -29,11 +29,11 @@
 | RES-03 Reserva durante caída | REQ-02, aprobado adicional | RSK-03 | Resiliencia | Booking devuelve 503 `INVENTORY_SERVICE_UNAVAILABLE`; reservas sin cambios | PASS |
 | RES-04 Recuperación sin reiniciar Booking | REQ-02, aprobado adicional | RSK-03 | Resiliencia | Inventory vuelve a health 200; Booking conserva PID y procesa R102 con 201; última corrida pre-commit: 228.21 ms desde interrupción (213.95 ms desde arranque) | PASS |
 | RES-05 Estado después de recuperar | REQ-02, aprobado adicional | RSK-03, RSK-05 | Resiliencia | Caracteriza el reinicio; R101 vuelve a disponible en Inventory aunque Booking conserva su reserva confirmada | PASS de caracterización; FAIL del criterio funcional de consistencia — DEF-001 |
-| CI-01 Quality Gates | REQ-06, REQ-07 | RSK-08 | GitHub Actions | Runs 48464955537 y 48466660107 verificaron una versión previa; la versión corregida aún no tiene run remoto | Pipefail verificado localmente; resiliencia y workflow corregido requieren run remoto |
-| CI-02 Evidencias | REQ-06, REQ-08 | RSK-08 | GitHub Actions | Artifacts publicados en los runs 48464955537 y 48466660107; el negativo conserva `integration/jest-results.json`; resiliencia genera JSON local | Remoto previo verificado; artifact remoto de resiliencia pendiente |
-| CI-03 Perfiles k6 condicionados | REQ-05, REQ-06 | RSK-07, RSK-08 | GitHub Actions | Run 48464955537: Smoke y Load exitosos; Stress/Spike se reservan al dispatch manual | PASS remoto verificado |
-| CI-04 Gate de resiliencia | REQ-02, REQ-06 | RSK-03, RSK-08 | GitHub Actions | Nuevo paso secuencial `npm run test:resilience`, evidencia bajo `resilience/`; 5/5 local | Implementado; ejecución remota pendiente |
-| CI-05 Propagación de fallos de Provider | REQ-06 | RSK-08 | GitHub Actions | Pasos con `tee` ejecutan `shell: bash` y `set -euo pipefail`; test controlado: exit 0 sin pipefail y exit 1 con pipefail | PASS local; evidencia `08-final-corrections/run-2026-12-10/ci/tee-pipefail-test.txt`; run remoto pendiente |
+| CI-01 Quality Gates | REQ-06, REQ-07 | RSK-08 | GitHub Actions | Run definitivo [48471572951](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48471572951): todos los gates requeridos y Load exitosos en Ubuntu 24.04 | PASS remoto |
+| CI-02 Evidencias | REQ-06, REQ-08 | RSK-08 | GitHub Actions | Artifact `reserva360-run-48471572951-attempt-1` publicado; también se conservan artifacts de los runs histórico exitoso y negativo | PASS remoto; evidencia específica del run actual |
+| CI-03 Perfiles k6 condicionados | REQ-05, REQ-06 | RSK-07, RSK-08 | GitHub Actions | Run definitivo: Smoke y Load PASS; Stress/Spike omitidos por diseño, disponibles en dispatch manual | PASS remoto para perfiles obligatorios |
+| CI-04 Gate de resiliencia | REQ-02, REQ-06 | RSK-03, RSK-08 | GitHub Actions | Paso secuencial `npm run test:resilience`, 5/5 local y paso remoto `success` en el run definitivo | PASS remoto |
+| CI-05 Propagación de fallos de Provider | REQ-06 | RSK-08 | GitHub Actions | `shell: bash` y `set -euo pipefail` en Provider y `k6 inspect`; prueba local de tubería fallida: exit 0 sin pipefail, exit 1 con pipefail | Workflow corregido ejecutado con éxito en run remoto; evidencia negativa de pipefail sigue siendo local |
 
 ## Cobertura de requisitos
 

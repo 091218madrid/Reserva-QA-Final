@@ -12,5 +12,5 @@ Conclusiones que se mantienen:
 - DEF-001 está abierto, severidad Alta, prioridad P1 antes de uso productivo.
 - RES-05 pasa como prueba de caracterización, pero la consistencia funcional tras reiniciar Inventory sigue incumplida.
 - CTR-05 verifica una secuencia contractual hipotética GET 200 → POST 404 y que Booking no confirme la reserva.
-- La corrección local `pipefail` fue validada, pero todavía no tiene una ejecución remota de GitHub Actions.
-- No se realizaron commits ni push.
+- El workflow corregido, incluido el gate de resiliencia y `pipefail`, pasó en el run definitivo [48471572951](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48471572951).
+- El commit definitivo ya está publicado en `main`; la rama negativa sigue separada.

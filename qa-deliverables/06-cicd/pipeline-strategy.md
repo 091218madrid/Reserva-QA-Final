@@ -4,7 +4,7 @@
 
 El workflow está implementado en [ci-cd.yml](../../.github/workflows/ci-cd.yml). GitHub Actions verificó el flujo principal en `ubuntu-24.04`; la comprobación negativa controlada también confirmó el bloqueo de los pasos posteriores y la conservación de evidencias.
 
-Los runs remotos registrados son anteriores a la incorporación de la etapa de resiliencia; ésta ha sido validada localmente, pero aún no en GitHub Actions.
+El run definitivo [48471572951](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48471572951) valida en GitHub Actions el workflow corregido, incluido el gate de resiliencia y los perfiles Smoke y Load. Los runs anteriores documentados más abajo corresponden a revisiones previas.
 
 El pipeline valida el código entregado; no contiene despliegue. Mantiene un único job secuencial para evitar colisiones de puertos y estado en memoria.
 
@@ -12,6 +12,7 @@ El pipeline valida el código entregado; no contiene despliegue. Mantiene un ún
 
 | Ejecución | Evidencia y resultado comprobable |
 |---|---|
+| Definitiva | [Run 48471572951](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48471572951), push a `main`, commit `b24162e395be525ba9ee804d5c601f3a0b21cf6d`. Conclusión `success`; validación, inspección k6, integración, resiliencia, Pact Consumer/Provider, Playwright, Smoke, Load y publicación del artifact pasaron. Stress/Spike se omitieron por ser perfiles manuales. Artifact `reserva360-run-48471572951-attempt-1`. |
 | Exitoso | [Run 48464955537](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48464955537), push a `main`, commit `46c99920a352ce6df97aaee37d813458f05bcced`. Job `Quality gates` exitoso en `ubuntu-24.04`; integración, Pact Consumer/Provider, Playwright, Smoke y Load finalizaron correctamente. Artifact `reserva360-run-48464955537-attempt-1` publicado. Es anterior a la incorporación del gate de resiliencia. |
 | Fallido reportado | [Run 48464537534](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48464537534). El enlace proporcionado devuelve 404 en GitHub CLI/API y no aparece en las ejecuciones accesibles. Se conserva como referencia reportada; causa y artifact no verificados independientemente. |
 | Negativo controlado | [Run 48466660107](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48466660107), `workflow_dispatch` en `qa/negative-gate-demo`. Falló sólo INT-01 por la aserción temporal 202 frente al 201 real; el resto de integración pasó, Pact/UI/k6 se omitieron y el artifact se publicó. No se fusionó a `main`. |
@@ -89,7 +90,7 @@ Los reportes de esta validación están en `local-validation-2026-12-09/`. La ej
 
 `npm.cmd run validate`, `test:integration`, `test:contract`, `test:ui` y `test:resilience` terminaron con exit code 0. La tabla de resultados y la evidencia aislada están en `../08-final-corrections/run-2026-12-10/`. El Consumer fue 5/5, Provider 7 interacciones, Integration 6/6, UI 5/5 y Resilience 5/5 como caracterización.
 
-El test controlado de Bash registró exit code 0 para `false | tee` sin `pipefail` y exit code 1 con `set -euo pipefail`; evidencia: `../08-final-corrections/run-2026-12-10/ci/tee-pipefail-test.txt`. La edición del workflow aún no tiene ejecución remota.
+El test controlado de Bash registró exit code 0 para `false | tee` sin `pipefail` y exit code 1 con `set -euo pipefail`; evidencia: `../08-final-corrections/run-2026-12-10/ci/tee-pipefail-test.txt`. La edición se ejecutó satisfactoriamente en el run remoto 48471572951. No se realizó una mutación negativa remota específica del paso Provider.
 
 ## Significado de `thresholds: false` en k6 v2.4.0
 
@@ -126,6 +127,6 @@ La comprobación se ejecutó en `qa/negative-gate-demo`; no representa un defect
 - El run 48464537534 proporcionado no es accesible (404); no se puede validar su causa.
 - La rama `qa/negative-gate-demo` conserva el único cambio intencional a una aserción de test; no debe fusionarse.
 - La suite de resiliencia ahora es un gate secuencial; sus resultados locales no demuestran comportamiento productivo ni persistencia durable.
-- La corrección `pipefail` fue comprobada localmente, pero no se ha probado aún con una ejecución remota ni con una mutación negativa del paso Pact Provider.
+- La ejecución remota confirmó que el Provider y la inspección k6 pasan con la configuración `pipefail`; no se hizo una mutación negativa remota específica del paso Pact Provider.
 - Persisten 18 vulnerabilidades moderadas en dependencias de desarrollo de Jest; la auditoría de producción no reporta vulnerabilidades.
 - El pipeline no contiene despliegue ni requiere secretos.

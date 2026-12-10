@@ -244,7 +244,7 @@ Resultado original: 5/5 escenarios aprobaron. Booking devolvió 503 y mantuvo el
 
 La verificación post-recuperación también detectó que el hold anterior de R101 se pierde al reiniciar Inventory: Booking aún lista B0001 como `CONFIRMED`, pero Inventory reporta R101 disponible. R102, reservada después de recuperar, sí aparece no disponible. Es una inconsistencia observada atribuible al estado en memoria. RES-05 pasa como caracterización; la consistencia funcional no pasa y se clasifica como DEF-001. La suite no ejecutó un segundo intento sobre R101, por lo que la doble reserva es un impacto potencial, no un resultado medido.
 
-Los runs remotos 48464955537 y 48466660107 son anteriores a la incorporación de resiliencia y a la corrección `pipefail` del workflow. No constituyen evidencia remota de esos cambios. La propagación local de errores por `tee` se comprobó con un comando fallido: exit 0 sin `pipefail` y exit 1 con `set -euo pipefail`.
+Los runs remotos 48464955537 y 48466660107 son anteriores a la incorporación de resiliencia y a la corrección `pipefail`. La versión final se ejecutó en el run [48471572951](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48471572951), con los quality gates y Load exitosos. La propagación local de errores por `tee` también se comprobó: exit 0 sin `pipefail` y exit 1 con `set -euo pipefail`.
 
 El experimento no demuestra tolerancia a producción ni disponibilidad continua. No se implementan timeout configurable, retry, backoff, circuit breaker, idempotency key ni reconciliación; no se agregaron mecanismos artificiales para la prueba.
 
@@ -260,5 +260,5 @@ El experimento no demuestra tolerancia a producción ni disponibilidad continua.
 - Booking devuelve un 503 controlado ante caída de Inventory, pero no implementa timeout, retry o circuit breaker configurable.
 - El proyecto no incluye base de datos ni persistencia durable; los reinicios de Inventory pierden sus holds.
 - El workflow remoto exitoso y la comprobación negativa tienen evidencias en GitHub Actions; el enlace del run fallido inicial no es verificable por responder 404.
-- La etapa CI de resiliencia se añadió después de esos runs; está validada localmente, pero todavía no tiene una ejecución remota.
+- La etapa CI de resiliencia se añadió después de esos runs históricos; su ejecución local y su paso en el run definitivo 48471572951 fueron exitosos.
 - Los resultados de rendimiento dependen del hardware del runner y no pueden extrapolarse a producción.

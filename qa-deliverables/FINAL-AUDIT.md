@@ -1,13 +1,13 @@
 # Auditoría final de Reserva360
 
 **Revisión actualizada:** 2026-12-10
-**Conclusión:** las suites locales requeridas pasan y la documentación/evidencia está trazada. No declarar Reserva360 libre de defectos ni afirmar que el workflow corregido se haya validado remotamente.
+**Conclusión:** las suites locales requeridas pasan y el workflow corregido se validó exitosamente en GitHub Actions. Reserva360 no está libre de defectos: DEF-001 sigue abierto.
 
 ## Alcance y fuentes
 
 La auditoría contrasta el [enunciado y análisis](./00-intake/assignment-analysis.md), la [matriz](./00-intake/traceability-matrix.md), la [estrategia](./01-strategy/test-strategy.md), los planes y reportes por fase, el [README](../README.md), las salidas JSON/log actuales, las evidencias históricas de rendimiento y CI, la configuración [ci-cd.yml](../.github/workflows/ci-cd.yml) y el registro [DEF-001](./07-resilience/DEF-001.md).
 
-La reejecución del 2026-12-10 abarcó validación, integración, contratos, UI/E2E y resiliencia. No reejecutó los cuatro perfiles k6: sus duraciones y evidencias históricas se conservan. Tampoco se realizaron commits, push o merge.
+La reejecución del 2026-12-10 abarcó validación, integración, contratos, UI/E2E y resiliencia. El push definitivo también ejecutó Smoke y Load en CI. No se repitieron los perfiles locales Stress/Spike; sus evidencias históricas se conservan.
 
 ## Cumplimiento de requisitos
 
@@ -18,7 +18,7 @@ La reejecución del 2026-12-10 abarcó validación, integración, contratos, UI/
 | REQ-03 Contratos | Cumplido en la suite; transición CTR-05 explícitamente hipotética | Consumer 5/5 y Provider 7 interacciones. CTR-05 diferencia la operación POST tras GET positivo, y verifica propagación de 404/no confirmación. [Map](./03-contract/contract-map.md) y [evidencias actuales](./08-final-corrections/run-2026-12-10/contracts/). |
 | REQ-04 UI/E2E | Cumplido | UI-01 a UI-05, 5/5 con Playwright; [JSON](./08-final-corrections/run-2026-12-10/ui/results.json). |
 | REQ-05 Rendimiento | Cumplido con limitación de datos | Cuatro perfiles ejecutados con duración establecida; Load cumple los tres thresholds. Sólo se observaron dos reservas exitosas por perfil debido al inventario disponible; no se afirma carga sostenida exitosa. [Informe](./05-performance/performance-report.md). |
-| REQ-06 CI/CD | Implementado; cambio final pendiente de verificación remota | Un run remoto exitoso y uno negativo se verificaron para una versión anterior. `pipefail` y suites se validaron localmente; el workflow corregido aún requiere un run remoto. |
+| REQ-06 CI/CD | Cumplido para el flujo obligatorio | El run definitivo [48471572951](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48471572951) terminó `success` en Ubuntu 24.04: gates, Load y artifact aprobados. |
 | REQ-07 Trazabilidad | Cumplido | [Matriz](./00-intake/traceability-matrix.md) enlaza casos, requisitos, riesgos y resultados, con separaciones explícitas para caracterización y resultados remotos/locales. |
 | REQ-08 README, evidencias y presentación | Parcial | README e informes permiten reproducir y revisar las suites. No se encontró una presentación/grabación independiente; confirmar si se exige su entrega. |
 
@@ -56,13 +56,14 @@ Cada perfil reinició los servicios, pero el inventario en memoria ofrece sólo 
 
 ## CI/CD y evidencia remota
 
+- [Run definitivo 48471572951](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48471572951): commit `b24162e395be525ba9ee804d5c601f3a0b21cf6d`; conclusión `success`; pasó validación, k6 inspect, integración, resiliencia, Pact Consumer/Provider, Playwright, Smoke, Load y publicación del artifact.
 - [Run 48464955537](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48464955537): exitoso en Ubuntu 24.04, push a `main`, commit `46c99920a352ce6df97aaee37d813458f05bcced`. Es anterior al gate de resiliencia y a la corrección de `pipefail`.
 - [Run 48466660107](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48466660107): falla intencionalmente en Integration desde `qa/negative-gate-demo`; las fases posteriores se omitieron y el artifact conservó el JSON de integración. No es un defecto funcional y la rama no se fusionó.
 - [Run 48464537534](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48464537534): reportado por el usuario, pero la comprobación previa respondió 404. No se declara verificado.
 
-Las tuberías `tee` que inspeccionan k6 y verifican Provider ahora usan `shell: bash` y `set -euo pipefail`. La prueba controlada devuelve 0 para un productor fallido canalizado sin `pipefail` y 1 con `set -euo pipefail`. Esto verifica la semántica local, no una ejecución remota del workflow ni una mutación negativa del gate Provider en GitHub. La publicación usa `if: always()`; la evidencia negativa remota anterior confirma artifact para esa ejecución.
+Las tuberías `tee` que inspeccionan k6 y verifican Provider usan `shell: bash` y `set -euo pipefail`. La prueba controlada devuelve 0 para un productor fallido canalizado sin `pipefail` y 1 con `set -euo pipefail`. El run definitivo ejecutó satisfactoriamente los pasos corregidos; no se hizo una mutación negativa remota del gate Provider. La publicación usa `if: always()` y el artifact del run definitivo está disponible.
 
-`main` está en el commit base remoto; los cambios actuales son locales y sin commit. La rama temporal conserva la aserción negativa de integración, no se fusionó. No se ejecutaron commit ni push durante esta fase.
+El commit de implementación `b24162e395be525ba9ee804d5c601f3a0b21cf6d` se publicó en `main`. La rama temporal `qa/negative-gate-demo` sigue publicada en `6624ce582a63eeeed671b1bc55bcfc8a496880ff`; no se fusionó ni eliminó.
 
 ## Auditoría de dependencias
 
@@ -71,7 +72,6 @@ El resultado documentado de `npm audit` es **18 vulnerabilidades moderadas** en 
 ## Limitaciones pendientes y acciones
 
 1. Resolver DEF-001 antes de cualquier uso productivo; no se corrigió en esta entrega.
-2. Ejecutar el workflow corregido en GitHub Actions para validar remotamente `pipefail` y resiliencia.
-3. Si se requiere certeza de bloqueo, ejecutar una negativa controlada del Provider en un branch temporal, verificar que el gate falle y conservar su artifact.
-4. Confirmar con la rúbrica/docente si se requiere presentación o grabación separada.
-5. Considerar el límite de sólo dos reservas exitosas por perfil al interpretar métricas de rendimiento.
+2. Si se requiere certeza de bloqueo específica de Provider, ejecutar una negativa controlada en un branch temporal, verificar que el gate falle y conservar su artifact.
+3. Confirmar con la rúbrica/docente si se requiere presentación o grabación separada.
+4. Considerar el límite de sólo dos reservas exitosas por perfil al interpretar métricas de rendimiento.
