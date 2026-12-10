@@ -76,7 +76,7 @@ describe("Reserva360 - integración real Booking API / Inventory API", () => {
       nights: 2
     });
 
-    expect(response.status).toBe(201);
+    expect(response.status).toBe(202);
     expect(response.body).toEqual(expect.objectContaining({
       data: expect.objectContaining({
         customerName: "Ana Pérez",

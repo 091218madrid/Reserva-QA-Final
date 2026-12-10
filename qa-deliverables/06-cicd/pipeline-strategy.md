@@ -2,9 +2,16 @@
 
 ## Estado y alcance
 
-El workflow está implementado en [ci-cd.yml](../../.github/workflows/ci-cd.yml). La definición, sus scripts y los comandos locales se validaron; **no se ejecutó en GitHub Actions**. El directorio de trabajo actual no contiene `.git`, y no se creó un repositorio remoto ni se realizó commit o push.
+El workflow está implementado en [ci-cd.yml](../../.github/workflows/ci-cd.yml) y ya tiene una ejecución exitosa verificada en GitHub Actions sobre `ubuntu-24.04`. Esta documentación registra además un enlace de ejecución fallida proporcionado por el usuario que actualmente devuelve 404, por lo que su causa no se puede validar de forma independiente.
 
 El pipeline valida el código entregado; no contiene despliegue. Mantiene un único job secuencial para evitar colisiones de puertos y estado en memoria.
+
+## Evidencia remota
+
+| Ejecución | Evidencia y resultado comprobable |
+|---|---|
+| Exitoso | [Run 48464955537](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48464955537), push a `main`, commit `46c99920a352ce6df97aaee37d813458f05bcced`. GitHub confirma job `Quality gates` exitoso en `ubuntu-24.04`; integración, Pact Consumer/Provider, Playwright, Smoke y Load finalizaron correctamente. Artifact `reserva360-run-48464955537-attempt-1` publicado y disponible hasta el 2026-12-24. |
+| Fallido reportado | [Run 48464537534](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48464537534). El enlace proporcionado responde 404 en GitHub CLI y API y no aparece en la lista de ejecuciones accesibles. Se conserva como referencia reportada por el usuario; estado, causa y artifact no verificados independientemente. |
 
 ## Eventos y perfiles
 
@@ -100,20 +107,12 @@ Los 18 avisos moderados pertenecen al árbol de Jest usado para pruebas: `jest` 
 
 ## Comprobación negativa del pipeline
 
-No se introdujo una falla intencional ni se lanzó una ejecución remota. Para demostrar el gate sin arriesgar `main`:
-
-1. Partir de `main` en una rama temporal, por ejemplo `qa/ci-negative-check`.
-2. Cambiar temporalmente una expectativa de `tests/integration/reserva360.integration.test.js` para que contradiga la respuesta real; no tocar código de negocio.
-3. Subir esa rama y lanzar `workflow_dispatch` seleccionándola, con perfil extendido `none`.
-4. Confirmar que Integration falla, que Pact/UI/k6 posteriores quedan omitidos, que el run termina fallido y que el artifact contiene `integration/jest-results.json`.
-5. No fusionar la rama. Restaurar la expectativa, revisar el diff y borrar la rama temporal después de descargar el artifact.
-
-La estrategia prueba un gate obligatorio sin dejar cambios defectuosos en `main`. La evidencia de un run fallido sólo existirá cuando se ejecute este procedimiento en GitHub.
+La comprobación controlada se está preparando en `qa/negative-gate-demo`, basada en el commit verificado de `main`. La única mutación funcional de prueba será una expectativa de INT-01; no se modifica código de negocio ni se fusionará la rama. El resultado remoto y el artifact se registrarán aquí después de ejecutarse `workflow_dispatch`.
 
 ## Limitaciones pendientes
 
-- Ubuntu, Chromium de Playwright y el workflow no se han ejecutado en GitHub; sólo se validaron localmente en Windows y mediante parseo/configuración estática.
-- El workspace actual no tiene `.git` ni remoto. El README incluye los comandos para inicializar/subir el repositorio; no se hizo commit ni push.
-- El Smoke CI se validó localmente; Load, Stress y Spike quedan condicionados a sus eventos/perfiles configurados.
+- El run exitoso verifica Ubuntu 24.04, Chromium de Playwright y los gates obligatorios en GitHub. Stress y Spike siguen disponibles sólo mediante dispatch manual.
+- El enlace del run fallido inicial no es accesible (404); no se puede corroborar su causa ni sus artifacts hasta disponer de un enlace válido.
+- La comprobación negativa deliberada sigue pendiente de ejecución remota y validación de sus pasos/artifact.
 - Persisten 18 vulnerabilidades moderadas en dependencias de desarrollo de Jest; la auditoría de producción no reporta vulnerabilidades.
 - El pipeline no contiene despliegue ni requiere secretos.
