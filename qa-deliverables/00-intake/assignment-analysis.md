@@ -54,7 +54,9 @@ El proyecto final exige una estrategia integral de QA y la automatización de pr
 - Los datos se almacenan en memoria y se restablecen al reiniciar los servicios.
 - No existe autenticación ni persistencia externa.
 
-## Inventario de dependencias
+## Inventario de dependencias — snapshot histórico de intake
+
+Esta sección describe el estado basal inspeccionado antes de implementar las suites QA; no representa el estado actual del proyecto.
 
 - Node.js detectado: 22.20.0.
 - `package.json` exige Node.js 20 o superior.
@@ -82,12 +84,18 @@ El proyecto final exige una estrategia integral de QA y la automatización de pr
 - Los thresholds aceptados son objetivos académicos de laboratorio.
 - Los scripts e instalaciones se agregarán sin modificar las rutas o reglas de negocio actuales.
 
-## Preguntas abiertas
+## Decisiones cerradas durante la implementación
 
-- OPEN QUESTION: qué framework Pact para Node.js será fijado por versión exacta y cómo se almacenará el pacto.
-- OPEN QUESTION: qué puerto o mecanismo de arranque usará el pipeline para evitar colisiones entre suites.
-- OPEN QUESTION: si GitHub Actions tendrá acceso a un runner con Playwright browsers o si estos se instalarán durante el workflow.
-- OPEN QUESTION: dónde se archivarán los reportes k6 y las capturas E2E como artifacts.
+- Pact se implementó con versiones fijadas en el lockfile y los contratos se guardan bajo `tests/contract/pacts/`; las suites Consumer y Provider se ejecutan por separado y en conjunto.
+- Las suites levantan servicios reales en puertos aislados; la estrategia de arranque, readiness y cierre está automatizada en los runners de prueba y CI.
+- GitHub Actions usa `ubuntu-24.04` e instala Chromium mediante Playwright. La configuración conserva Chrome local como alternativa de ejecución en Windows.
+- Los reportes k6, resultados Jest/Pact, reportes Playwright y evidencias de resiliencia se almacenan bajo rutas versionadas por fase o por run; el workflow los publica como artifacts.
+- El workflow contempla integración, contrato, UI/E2E, resiliencia y perfiles k6 condicionados. La versión local con las correcciones finales no tiene aún una ejecución remota.
+
+## Cuestiones pendientes
+
+- La ejecución remota del workflow actualizado (incluidos resiliencia y `pipefail`) todavía requiere un run de GitHub Actions.
+- No se ha identificado una presentación o grabación separada; si la rúbrica exige ese artefacto, queda pendiente de entrega.
 
 ## Estado basal observado
 

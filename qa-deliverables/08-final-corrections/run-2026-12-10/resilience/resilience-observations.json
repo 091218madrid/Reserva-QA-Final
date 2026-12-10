@@ -1,0 +1,56 @@
+{
+  "scenarios": [
+    "RES-01",
+    "RES-02",
+    "RES-03",
+    "RES-04",
+    "RES-05"
+  ],
+  "startedAt": "2026-12-10T04:09:06.430Z",
+  "completedAt": "2026-12-10T04:09:07.456Z",
+  "environment": {
+    "inventoryUrl": "http://127.0.0.1:4701",
+    "bookingUrl": "http://127.0.0.1:4702"
+  },
+  "baseline": {
+    "inventoryHealthStatus": 200,
+    "bookingHealthStatus": 200,
+    "bookingStatus": 201,
+    "bookingCount": 1,
+    "roomR101AvailableAfterBooking": false
+  },
+  "outage": {
+    "inventoryPid": 21144,
+    "inventoryExitCode": null,
+    "inventorySignalCode": "SIGTERM",
+    "bookingPid": 11620,
+    "bookingProcessAlive": true,
+    "bookingResponseStatus": 503,
+    "bookingErrorCode": "INVENTORY_SERVICE_UNAVAILABLE",
+    "bookingCountBefore": 1,
+    "bookingCountAfter": 1
+  },
+  "recovery": {
+    "inventoryReadinessMs": 260.08,
+    "outageToInventoryReadyMs": 277.28,
+    "bookingPidBeforeOutage": 11620,
+    "bookingPidAfterRecovery": 11620,
+    "bookingHealthStatus": 200,
+    "reservationStatus": 201
+  },
+  "postRecovery": {
+    "bookingCount": 2,
+    "r101AvailableAfterInventoryRestart": true,
+    "r102AvailableAfterNewReservation": false,
+    "confirmedR101BookingId": "B0001",
+    "confirmedR102BookingId": "B0002",
+    "previousBookingInventoryMismatch": true
+  },
+  "findings": [
+    {
+      "id": "RES-FINDING-01",
+      "classification": "observed in-memory consistency limitation",
+      "detail": "Inventory reinicia R101 como disponible mientras Booking conserva su reserva CONFIRMED."
+    }
+  ]
+}

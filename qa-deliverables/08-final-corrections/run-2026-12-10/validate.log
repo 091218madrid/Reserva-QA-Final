@@ -1,0 +1,5 @@
+
+> reserva360-proyecto-final@1.0.0 validate
+> node tests/ci/validate.js
+
+Sintaxis JavaScript válida: 23 archivos.

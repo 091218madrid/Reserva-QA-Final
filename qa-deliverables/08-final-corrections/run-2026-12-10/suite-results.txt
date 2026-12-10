@@ -1,0 +1,5 @@
+﻿validate exit=0
+test:integration exit=0
+test:contract exit=0
+test:ui exit=0
+test:resilience exit=0

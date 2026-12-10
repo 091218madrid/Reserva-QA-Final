@@ -64,19 +64,27 @@ jobs:
 
       - name: Inspect k6 scripts
         run: |
+          set -euo pipefail
           k6 version | tee "$QA_EVIDENCE_ROOT/k6-version.txt"
           for script in tests/performance/smoke.js tests/performance/load.js tests/performance/stress.js tests/performance/spike.js; do
             k6 inspect "$script"
           done 2>&1 | tee "$QA_EVIDENCE_ROOT/k6-inspect.txt"
+        shell: bash
 
       - name: Integration tests
         run: npm run test:integration
+
+      - name: Resilience and recovery tests
+        run: npm run test:resilience
 
       - name: Pact consumer verification
         run: npm run test:contract:consumer
 
       - name: Pact provider verification
-        run: npm run test:contract:provider 2>&1 | tee "$QA_EVIDENCE_ROOT/contracts/provider-console.txt"
+        run: |
+          set -euo pipefail
+          npm run test:contract:provider 2>&1 | tee "$QA_EVIDENCE_ROOT/contracts/provider-console.txt"
+        shell: bash
 
       - name: Install Playwright Chromium and system dependencies
         run: npx playwright install --with-deps chromium

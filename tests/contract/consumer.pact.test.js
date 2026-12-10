@@ -12,7 +12,7 @@ const contractEvidenceDirectory = process.env.QA_EVIDENCE_ROOT
 const pactDirectory = path.join(contractEvidenceDirectory, "pacts");
 const BOOKING_PORT = 4202;
 const BOOKING_URL = `http://127.0.0.1:${BOOKING_PORT}`;
-const { datetime, like } = MatchersV3;
+const { datetime } = MatchersV3;
 
 let bookingProcess;
 
@@ -110,7 +110,7 @@ async function runThroughBooking(contract, roomId, assertResponse) {
         roomId,
         nights: 2
       });
-      assertResponse(response);
+      await assertResponse(response);
     } finally {
       await stopBooking();
       bookingProcess = undefined;
@@ -218,23 +218,22 @@ describe("Pact consumer contract - Booking API contra Inventory API", () => {
   });
 
   it("CTR-05: el consumidor recibe y valida el error estructurado del proveedor", { timeout: 30000 }, async () => {
-    const contract = pact().addInteraction({
-      states: [{ description: "la habitación ERROR-CONTRACT no existe" }],
-      uponReceiving: "consulta que devuelve un error estructurado del proveedor",
-      withRequest: {
-        method: "GET",
-        path: "/rooms/ERROR-CONTRACT/availability"
-      },
-      willRespondWith: {
-        status: 404,
-        headers: { "content-type": "application/json" },
-        body: like(roomNotFound)
-      }
-    });
+    const contract = pact()
+      .addInteraction(availabilityInteraction("R101", true, "R101 está disponible"))
+      .addInteraction(reserveInteraction(
+        "R101",
+        404,
+        roomNotFound,
+        "R101 desaparece después de consultar disponibilidad",
+        "reserva R101 después de que desaparece del inventario"
+      ));
 
-    await runThroughBooking(contract, "ERROR-CONTRACT", response => {
+    await runThroughBooking(contract, "R101", async response => {
       assert.equal(response.status, 404);
       assert.deepStrictEqual(response.body, roomNotFound);
+      const bookings = await request(BOOKING_URL).get("/bookings");
+      assert.equal(bookings.status, 200);
+      assert.deepStrictEqual(bookings.body.data, []);
     });
   });
 });

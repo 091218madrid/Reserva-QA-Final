@@ -11,6 +11,7 @@
     "start:booking": "node src/booking.js",
     "validate": "node tests/ci/validate.js",
     "test:integration": "node tests/ci/run-integration.js",
+    "test:resilience": "node tests/ci/run-resilience.js",
     "test:contract:consumer": "node tests/ci/run-contract-consumer.js",
     "test:contract:provider": "node tests/contract/provider.verify.js",
     "test:contract": "npm run test:contract:consumer && npm run test:contract:provider",

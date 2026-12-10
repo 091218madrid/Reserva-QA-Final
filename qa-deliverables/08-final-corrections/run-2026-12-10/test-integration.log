@@ -1,0 +1,25 @@
+
+> reserva360-proyecto-final@1.0.0 test:integration
+> node tests/ci/run-integration.js
+
+npm.cmd : PASS tests/integration/reserva360.integration.test.js
+En línea: 2 Carácter: 481
++ ... m.cmd run ' + $testName); & npm.cmd run $testName *> $logPath; $exitC ...
++                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PASS tests/inte...gration.test.js:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+  Reserva360 - integración real Booking API / Inventory API
+    √ INT-01: reserva exitosa de una habitación disponible (359 ms)
+    √ INT-02: reserva rechazada para una habitación no disponible (368 ms)
+    √ INT-03: reserva rechazada para una habitación inexistente (406 ms)
+    √ INT-04: datos inválidos no requieren una consulta a Inventory (480 ms)
+    √ INT-05: Inventory fuera de servicio devuelve 503 sin crear reserva (419 ms)
+    √ INT-06: solicitudes concurrentes no crean reservas duplicadas (482 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       6 passed, 6 total
+Snapshots:   0 total
+Time:        3.983 s
+Ran all test suites matching /tests\\integration/i.
+Test results written to: qa-deliverables\08-final-corrections\run-2026-12-10\integration\jest-results.json

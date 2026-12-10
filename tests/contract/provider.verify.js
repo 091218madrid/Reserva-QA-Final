@@ -2,8 +2,8 @@ const express = require("express");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { spawn } = require("child_process");
 const { Verifier } = require("@pact-foundation/pact");
+const { createInitialRooms, createInventoryApp } = require("../../src/inventory");
 
 const ROOT = path.join(__dirname, "..", "..");
 const contractEvidenceDirectory = process.env.QA_EVIDENCE_ROOT
@@ -16,28 +16,31 @@ const INVENTORY_URL = `http://127.0.0.1:${INVENTORY_PORT}`;
 const stateApp = express();
 stateApp.use(express.json());
 
-let inventoryProcess;
+const providerRooms = createInitialRooms();
+const inventoryApp = createInventoryApp(providerRooms);
+let inventoryServer;
 
-function startInventory() {
-  return spawn(process.execPath, [path.join(ROOT, "src", "inventory.js")], {
-    env: { ...process.env, INVENTORY_PORT: String(INVENTORY_PORT) },
-    stdio: "ignore"
+function listen(app, port) {
+  return new Promise((resolve, reject) => {
+    const server = app.listen(port, "127.0.0.1", () => resolve(server));
+    server.once("error", reject);
+  });
+}
+
+function closeServer(server) {
+  return new Promise((resolve, reject) => {
+    server.close(error => {
+      if (error) reject(error);
+      else resolve();
+    });
   });
 }
 
 async function stopInventory() {
-  if (!inventoryProcess || inventoryProcess.exitCode !== null) return;
-  await new Promise(resolve => {
-    const timeout = setTimeout(() => {
-      if (inventoryProcess.exitCode === null) inventoryProcess.kill("SIGKILL");
-      resolve();
-    }, 3000);
-    inventoryProcess.once("exit", () => {
-      clearTimeout(timeout);
-      resolve();
-    });
-    inventoryProcess.kill("SIGTERM");
-  });
+  if (!inventoryServer) return;
+  const server = inventoryServer;
+  inventoryServer = undefined;
+  await closeServer(server);
 }
 
 async function waitForInventory() {
@@ -53,8 +56,7 @@ async function waitForInventory() {
 }
 
 async function resetInventory() {
-  await stopInventory();
-  inventoryProcess = startInventory();
+  providerRooms.splice(0, providerRooms.length, ...createInitialRooms());
   await waitForInventory();
 }
 
@@ -66,10 +68,18 @@ stateApp.post("/_pact/provider-state", async (req, res, next) => {
     }
 
     await resetInventory();
-    if (action === "setup" && state === "R102 deja de estar disponible antes de reservar") {
-      const result = await fetch(`${INVENTORY_URL}/rooms/R102/reserve`, { method: "POST" });
-      if (result.status !== 200) {
-        throw new Error(`No se pudo preparar R102 para conflicto: HTTP ${result.status}`);
+    if (action === "setup") {
+      if (state === "R102 deja de estar disponible antes de reservar") {
+        const result = await fetch(`${INVENTORY_URL}/rooms/R102/reserve`, { method: "POST" });
+        if (result.status !== 200) {
+          throw new Error(`No se pudo preparar R102 para conflicto: HTTP ${result.status}`);
+        }
+      } else if (state === "R101 desaparece después de consultar disponibilidad") {
+        const roomIndex = providerRooms.findIndex(room => room.id === "R101");
+        if (roomIndex === -1) {
+          throw new Error("No se pudo preparar el estado de R101 ausente para la reserva");
+        }
+        providerRooms.splice(roomIndex, 1);
       }
     }
     res.status(200).json({});
@@ -128,9 +138,10 @@ async function runNegativeCompatibilityCheck() {
 }
 
 async function main() {
-  const stateServer = stateApp.listen(STATE_PORT, "127.0.0.1");
+  const stateServer = await listen(stateApp, STATE_PORT);
   try {
-    await resetInventory();
+    inventoryServer = await listen(inventoryApp, INVENTORY_PORT);
+    await waitForInventory();
     const verification = JSON.parse(await verifyProvider([pactFile]));
     if (!verification.result || verification.errors.length !== 0) {
       throw new Error("Provider verification falló: " + JSON.stringify(verification.errors));
@@ -145,8 +156,11 @@ async function main() {
       "utf8"
     );
   } finally {
-    stateServer.close();
-    await stopInventory();
+    try {
+      await closeServer(stateServer);
+    } finally {
+      await stopInventory();
+    }
   }
 }
 

@@ -1,0 +1,182 @@
+
+> reserva360-proyecto-final@1.0.0 test:contract
+> npm run test:contract:consumer && npm run test:contract:provider
+
+
+> reserva360-proyecto-final@1.0.0 test:contract:consumer
+> node tests/ci/run-contract-consumer.js
+
+▶ Pact consumer contract - Booking API contra Inventory API
+  ✔ CTR-01: consulta exitosa de disponibilidad HTTP 200 (385.9621ms)
+  ✔ CTR-02: habitación inexistente HTTP 404 (252.9958ms)
+  ✔ CTR-03: conflicto al reservar HTTP 409 (290.6511ms)
+  ✔ CTR-04: reserva de inventario exitosa HTTP 200 (251.7404ms)
+  ✔ CTR-05: el consumidor recibe y valida el error estructurado del proveedor (290.1146ms)
+✔ Pact consumer contract - Booking API contra Inventory API (1472.8817ms)
+ℹ tests 5
+ℹ suites 1
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2664.8044
+
+> reserva360-proyecto-final@1.0.0 test:contract:provider
+> node tests/contract/provider.verify.js
+
+npm.cmd : (node:12996) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign()
+instead.
+En línea: 2 Carácter: 481
++ ... m.cmd run ' + $testName); & npm.cmd run $testName *> $logPath; $exitC ...
++                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:12996) [D...sign() instead.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Verifying a pact between [1mBooking API[0m and [1mInventory API[0m
+
+  consulta disponibilidad de R101 (1ms loading, 39ms verification)
+     Given R101 está disponible
+    returns a response which
+      has status code [1m200[0m ([32mOK[0m)
+      includes headers
+        "[1mcontent-type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+  consulta disponibilidad de R102 (1ms loading, 31ms verification)
+     Given R102 está disponible
+    returns a response which
+      has status code [1m200[0m ([32mOK[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+        "[1mcontent-type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+  consulta disponibilidad de una habitación inexistente (1ms loading, 18ms verification)
+     Given la habitación CONTRACT-MISSING no existe
+    returns a response which
+      has status code [1m404[0m ([32mOK[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+        "[1mcontent-type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+  reserva R101 después de que desaparece del inventario (1ms loading, 31ms verification)
+     Given R101 desaparece después de consultar disponibilidad
+    returns a response which
+      has status code [1m404[0m ([32mOK[0m)
+      includes headers
+        "[1mcontent-type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+  reserva R101 disponible (1ms loading, 20ms verification)
+     Given R101 está disponible para reserva
+    returns a response which
+      has status code [1m200[0m ([32mOK[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+        "[1mcontent-type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+  reserva R102 disponible (1ms loading, 20ms verification)
+     Given R102 está disponible para reserva
+    returns a response which
+      has status code [1m200[0m ([32mOK[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+        "[1mcontent-type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+  reserva R102 en conflicto (1ms loading, 45ms verification)
+     Given R102 deja de estar disponible antes de reservar
+    returns a response which
+      has status code [1m409[0m ([32mOK[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+        "[1mcontent-type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+
+PASS: 7 interacciones verificadas contra Inventory API real
+
+Verifying a pact between [1mBooking API[0m and [1mInventory API[0m
+
+  consulta disponibilidad de R101 (1ms loading, 27ms verification)
+     Given R101 está disponible
+    returns a response which
+      has status code [1m200[0m ([32mOK[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+        "[1mcontent-type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+  consulta disponibilidad de R102 (1ms loading, 23ms verification)
+     Given R102 está disponible
+    returns a response which
+      has status code [1m200[0m ([32mOK[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+        "[1mcontent-type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+  consulta disponibilidad de una habitación inexistente (1ms loading, 24ms verification)
+     Given la habitación CONTRACT-MISSING no existe
+    returns a response which
+      has status code [1m404[0m ([32mOK[0m)
+      includes headers
+        "[1mcontent-type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+  reserva R101 después de que desaparece del inventario (1ms loading, 43ms verification)
+     Given R101 desaparece después de consultar disponibilidad
+    returns a response which
+      has status code [1m404[0m ([32mOK[0m)
+      includes headers
+        "[1mcontent-type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+  reserva R101 disponible (1ms loading, 19ms verification)
+     Given R101 está disponible para reserva
+    returns a response which
+      has status code [1m201[0m ([31mFAILED[0m)
+      includes headers
+        "[1mcontent-type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+  reserva R102 disponible (1ms loading, 20ms verification)
+     Given R102 está disponible para reserva
+    returns a response which
+      has status code [1m200[0m ([32mOK[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+        "[1mcontent-type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+  reserva R102 en conflicto (1ms loading, 20ms verification)
+     Given R102 deja de estar disponible antes de reservar
+    returns a response which
+      has status code [1m409[0m ([32mOK[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+        "[1mcontent-type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+
+Failures:
+
+1) Verifying a pact between Booking API and Inventory API Given R101 está disponible para reserva - reserva R101 disponible
+    1.1) has status code 201
+           expected [31m201[0m but was [32m200[0m
+
+There were 1 pact failures
+
+[00:08:50.689] [31mERROR[39m (12996): [36mpact-core@19.2.0: Verification unsuccessful[39m
+
+PASS: Pact detectó incompatibilidad controlada (esperado 201, proveedor 200)

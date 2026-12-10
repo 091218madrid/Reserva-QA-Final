@@ -1,0 +1,13 @@
+
+> reserva360-proyecto-final@1.0.0 test:ui
+> playwright test
+
+
+Running 5 tests using 1 worker
+
+[1A[2K[1/5] tests\ui\reservation.spec.js:19:1 › UI-01: carga la pantalla y presenta las habitaciones
+[1A[2K[2/5] tests\ui\reservation.spec.js:28:1 › UI-02: la habitación no disponible no aparece como opción seleccionable
+[1A[2K[3/5] tests\ui\reservation.spec.js:36:1 › UI-03: el usuario completa una reserva válida y recibe confirmación
+[1A[2K[4/5] tests\ui\reservation.spec.js:50:1 › UI-04: los campos requeridos muestran validación cuando el envío está incompleto
+[1A[2K[5/5] tests\ui\reservation.spec.js:60:1 › UI-05: después de reservar, la habitación deja de estar disponible y aparece la reserva
+[1A[2K  5 passed (9.6s)

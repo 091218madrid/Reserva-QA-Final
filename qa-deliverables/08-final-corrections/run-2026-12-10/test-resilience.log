@@ -1,0 +1,24 @@
+
+> reserva360-proyecto-final@1.0.0 test:resilience
+> node tests/ci/run-resilience.js
+
+npm.cmd : PASS tests/resilience/inventory-recovery.test.js
+En línea: 2 Carácter: 481
++ ... m.cmd run ' + $testName); & npm.cmd run $testName *> $logPath; $exitC ...
++                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PASS tests/resi...ecovery.test.js:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+  Reserva360 - resiliencia y recuperación de Inventory API
+    √ RES-01: Booking e Inventory funcionan antes de la interrupción (73 ms)
+    √ RES-02: Inventory se detiene mientras Booking permanece activo (6 ms)
+    √ RES-03: durante la caída Booking devuelve 503 sin confirmar otra reserva (11 ms)
+    √ RES-04: Inventory vuelve y Booking reserva sin reiniciarse (283 ms)
+    √ RES-05: el inventario se reinicia y expone la pérdida del hold previo (13 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        1.836 s, estimated 2 s
+Ran all test suites matching /tests\\resilience/i.
+Test results written to: qa-deliverables\08-final-corrections\run-2026-12-10\resilience\jest-results.json

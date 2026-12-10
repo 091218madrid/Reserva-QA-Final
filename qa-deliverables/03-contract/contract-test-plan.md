@@ -12,9 +12,9 @@ Las pruebas validan el contrato entre Booking API (consumidor) e Inventory API (
 | CTR-02 | GET disponibilidad de CONTRACT-MISSING | 404 con objeto `error`, código y mensaje | PASS |
 | CTR-03 | GET R102 disponible seguido de POST reserva R102 | GET 200; POST 409 ROOM_UNAVAILABLE y error estructurado | PASS |
 | CTR-04 | GET disponibilidad y POST reserva exitosa para R102 | POST 200, roomId, reserved boolean/status | PASS |
-| CTR-05 | GET disponibilidad de ERROR-CONTRACT | 404, matcher Pact comprueba estructura/tipos del error | PASS |
+| CTR-05 | Booking consulta R101 y luego intenta reservarla | GET 200 disponible; POST 404 `ROOM_NOT_FOUND`; Booking propaga el error y no registra reserva | PASS Consumer y Provider |
 
-CTR-05 usa una respuesta 404 que Inventory realmente proporciona. No se simula un error HTTP 5xx porque no existe una ruta del proveedor que lo produzca.
+CTR-05 representa un cambio de estado hipotético entre dos solicitudes, no una observación de producción: Booking recibe primero disponibilidad positiva y después un 404 al reservar. Consumer Pact usa el proceso Booking real y un mock; comprueba el 404 estructurado y que `GET /bookings` permanece vacío. Para verificar el proveedor, el estado Pact retira R101 del fixture en memoria antes de llamar por HTTP a la ruta real `POST /rooms/R101/reserve`. No se añade endpoint y no se modifica la lógica de negocio.
 
 ## Consumer-driven execution
 
@@ -27,11 +27,11 @@ CTR-05 usa una respuesta 404 que Inventory realmente proporciona. No se simula u
 
 ## Provider verification
 
-- Inventory API real se ejecuta en puerto aislado 4301.
+- La app Express real de Inventory API se ejecuta por HTTP en puerto aislado 4301.
 - Servidor local de estado de proveedor usa 4302.
-- El callback reinicia Inventory antes de cada interacción para recuperar datos in-memory.
+- El callback repone los datos in-memory antes de cada interacción. Para CTR-05, el fixture de proveedor retira R101 antes de la llamada POST para validar la rama real de 404.
 - La condición de conflicto se prepara mediante un POST real a `/rooms/R102/reserve`.
-- Se verifican las 7 interacciones HTTP únicas del pacto. La consulta GET de R102 es común a CTR-03 y CTR-04 y Pact la representa una sola vez.
+- Se verifican 7 interacciones HTTP únicas del pacto. Las consultas GET de R101 y R102 se comparten entre los casos que las usan.
 
 ## Comprobación negativa
 
@@ -43,5 +43,6 @@ Se generó una copia temporal del contrato en el directorio temporal del sistema
 - Contrato Pact: `pacts/Booking API-Inventory API.json`.
 - Provider y comprobación negativa: `provider-verification.txt`.
 - Regresión integración Jest JSON: `../02-integration/jest-results.json`.
+- Reejecución final sin sobrescribir evidencia histórica: `../08-final-corrections/run-2026-12-10/contracts/`.
 
 El entorno local fue Node.js 22.20.0. La versión de Pact instalada declara Node.js `>=20`, aunque no se ejecutó el flujo bajo Node.js 20 durante esta fase. El provider verifier emite una advertencia deprecada `DEP0060` desde una dependencia interna; no afectó el resultado de las verificaciones.

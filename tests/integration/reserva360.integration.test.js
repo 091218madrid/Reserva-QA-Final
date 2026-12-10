@@ -1,6 +1,5 @@
-const path = require("path");
-const { spawn } = require("child_process");
 const request = require("supertest");
+const { startService, stopService, waitForService } = require("../helpers/service-processes");
 
 const INVENTORY_PORT = 4101;
 const BOOKING_PORT = 4102;
@@ -10,41 +9,6 @@ const BOOKING_URL = `http://127.0.0.1:${BOOKING_PORT}`;
 let inventoryProcess;
 let bookingProcess;
 
-function startService(fileName, env) {
-  const child = spawn(process.execPath, [path.join(__dirname, "..", "..", "src", fileName)], {
-    env: { ...process.env, ...env },
-    stdio: "ignore"
-  });
-  return child;
-}
-
-async function stopService(child) {
-  if (!child || child.exitCode !== null) return;
-  await new Promise(resolve => {
-    const timeout = setTimeout(() => {
-      if (child.exitCode === null) child.kill("SIGKILL");
-      resolve();
-    }, 3000);
-    child.once("exit", () => {
-      clearTimeout(timeout);
-      resolve();
-    });
-    child.kill("SIGTERM");
-  });
-}
-
-async function waitForService(url) {
-  const deadline = Date.now() + 10000;
-  while (Date.now() < deadline) {
-    try {
-      const response = await fetch(`${url}/health`);
-      if (response.ok) return;
-    } catch (_error) {}
-    await new Promise(resolve => setTimeout(resolve, 50));
-  }
-  throw new Error(`Servicio no disponible: ${url}`);
-}
-
 async function restartServices() {
   await stopService(bookingProcess);
   await stopService(inventoryProcess);
@@ -53,8 +17,8 @@ async function restartServices() {
     BOOKING_PORT: String(BOOKING_PORT),
     INVENTORY_URL
   });
-  await waitForService(INVENTORY_URL);
-  await waitForService(BOOKING_URL);
+  await waitForService(INVENTORY_URL, inventoryProcess);
+  await waitForService(BOOKING_URL, bookingProcess);
 }
 
 describe("Reserva360 - integración real Booking API / Inventory API", () => {

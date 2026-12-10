@@ -85,9 +85,9 @@ Pact cubrirá cinco relaciones mínimas desde Booking API como consumidor hacia 
 - Habitación inexistente 404.
 - Conflicto al reservar 409.
 - Reserva exitosa 200.
-- Respuesta de error estable del proveedor.
+- Disponibilidad positiva seguida de 404 `ROOM_NOT_FOUND` en el POST de reserva; Booking debe propagar el error y no confirmar.
 
-Los contratos deben validar método, ruta, parámetros, request/response, códigos HTTP y campos obligatorios. El provider verification debe ejecutarse contra Inventory API real o mediante un harness que inicie el proveedor real. El contrato es independiente de las pruebas de integración.
+Los contratos deben validar método, ruta, parámetros, request/response, códigos HTTP y campos obligatorios. CTR-05 representa un cambio de estado hipotético entre GET de disponibilidad y POST de reserva. Consumer Pact ejecuta Booking real; Provider verification usa el endpoint HTTP real y una fixture de estado que retira R101 antes del POST. No se inventa una ruta ni se afirma que el cambio haya ocurrido en producción. El contrato es independiente de las pruebas de integración.
 
 ### UI/E2E
 
@@ -116,7 +116,11 @@ Se medirán por separado consultas y creación de reservas mediante `http_req_du
 
 ### Resiliencia
 
-Se probará localmente la caída y recuperación de Inventory API. Los casos deben detener el proceso dependiente, ejecutar Booking API y confirmar 503 `INVENTORY_SERVICE_UNAVAILABLE`, ningún registro confirmado y posterior recuperación al reiniciar Inventory. No se realizará retry automático blindado ni circuit breaker ficticio; sólo se documentará si la implementación actual no incluye tolerancia adicional.
+Se ejecutará exclusivamente con Inventory y Booking locales en los puertos aislados 4701/4702. La secuencia valida operación normal, detiene sólo Inventory, solicita una reserva y comprueba 503 `INVENTORY_SERVICE_UNAVAILABLE` sin agregar otra reserva. Después reinicia Inventory, espera `GET /health` con un readiness check acotado y confirma una nueva reserva sin reiniciar Booking. No se usan sleeps fijos ni reintentos de operaciones de reserva.
+
+La suite registra el tiempo desde el inicio de la interrupción hasta que Inventory vuelve a responder health 200, además del tiempo de arranque a readiness. La ejecución original observó 214.03 ms y 198.99 ms, respectivamente; la comprobación pre-commit observó 228.21 ms y 213.95 ms. Son mediciones puntuales, no thresholds ni SLO.
+
+RES-05 caracteriza la consecuencia observable del almacenamiento en memoria: tras reiniciar Inventory, R101 vuelve a disponible mientras Booking conserva la reserva `CONFIRMED` B0001; la nueva reserva B0002/R102 sí queda reflejada como no disponible. La aserción de caracterización pasa al observar ese estado, pero el criterio funcional de consistencia posterior a la recuperación falla y queda registrado como [DEF-001](../07-resilience/DEF-001.md). La caída controlada demuestra el manejo 503 y la recuperación del flujo, no resiliencia productiva.
 
 ### Seguridad y observabilidad
 
@@ -135,7 +139,7 @@ Se capturarán logs de procesos y respuestas HTTP. Las métricas k6 serán los i
 | k6 | Ejecución declarativa de carga con thresholds y métricas HTTP |
 | GitHub Actions | Automatiza PR/main y publica artifacts sin requerir infraestructura adicional |
 
-Las decisiones son compatibles con Express, Node.js 20+ y los puertos documentados. La instalación todavía no se ha realizado en esta fase.
+Las decisiones son compatibles con Express y Node.js 22 del pipeline. No se agregaron dependencias para resiliencia; se reutilizan Jest, Supertest y los servicios Express reales.
 
 ## 7. Ambientes y configuración
 
@@ -143,6 +147,7 @@ Las decisiones son compatibles con Express, Node.js 20+ y los puertos documentad
 |---|---|
 | Desarrollo local | `npm start` o procesos individuales, puertos 3000/4001/4002 |
 | Integración | Jest inicia o controla los servicios definidos por entorno |
+| Resiliencia | Jest inicia Inventory/Booking reales en puertos aislados 4701/4702 y reinicia sólo Inventory durante la prueba |
 | Contrato | Consumer ejecuta pactos; provider verification inicia Inventory real |
 | UI | Gateway y tres servicios ejecutándose en localhost |
 | k6 | Local o ambiente dedicado únicamente |
@@ -188,6 +193,7 @@ UI, integración y contratos podrán verificar estado inicial porque R101 y R102
 
 - Integración: al menos cinco casos aprobados y todas las aserciones observadas.
 - Contrato: cinco verificaciones aprobadas en consumer y provider.
+- Contrato: CTR-05 debe comprobar que Booking propaga el 404 de la operación POST después de una disponibilidad positiva y que no registra una reserva.
 - UI: cinco escenarios aprobados con selectores mantenibles.
 - k6: cuatro escenarios configurados, smoke aprobado y métricas publicadas.
 - Resiliencia: caída y recuperación observadas.
@@ -232,18 +238,15 @@ Los incumplimientos se clasificarán como funcionales, saturación o limitación
 
 ## 11. Estrategia de resiliencia
 
-Los experimentos se ejecutarán exclusivamente con procesos locales controlados. Se detendrá sólo Inventory, no el sistema completo ni infraestructura externa.
+El experimento real y acotado se ejecutó con Booking e Inventory en localhost, sin modificar la lógica de negocio. La interrupción termina sólo el proceso Inventory; Booking permanece en ejecución y debe devolver 503 sin registrar una reserva. Luego se reinicia Inventory, se mide su readiness y se comprueba una reserva válida posterior.
 
-Hipótesis: cuando Inventory no está disponible, Booking API debe responder 503, mantener consistencia y no crear una reserva confirmada.
+Resultado original: 5/5 escenarios aprobaron. Booking devolvió 503 y mantuvo el conteo de reservas en 1 durante la caída. Inventory volvió a health 200 en 198.99 ms desde el arranque (214.03 ms desde el inicio de la interrupción); Booking conservó su PID y completó la reserva posterior con HTTP 201. La revalidación pre-commit también pasó 5/5, con readiness en 213.95 ms (228.21 ms desde la interrupción).
 
-Observación esperada:
+La verificación post-recuperación también detectó que el hold anterior de R101 se pierde al reiniciar Inventory: Booking aún lista B0001 como `CONFIRMED`, pero Inventory reporta R101 disponible. R102, reservada después de recuperar, sí aparece no disponible. Es una inconsistencia observada atribuible al estado en memoria. RES-05 pasa como caracterización; la consistencia funcional no pasa y se clasifica como DEF-001. La suite no ejecutó un segundo intento sobre R101, por lo que la doble reserva es un impacto potencial, no un resultado medido.
 
-- La llamada a Booking termina con 503.
-- La respuesta usa `INVENTORY_SERVICE_UNAVAILABLE`.
-- No se agrega una reserva confirmada.
-- Al reiniciar Inventory, una nueva reserva válida vuelve a responder 201.
+Los runs remotos 48464955537 y 48466660107 son anteriores a la incorporación de resiliencia y a la corrección `pipefail` del workflow. No constituyen evidencia remota de esos cambios. La propagación local de errores por `tee` se comprobó con un comando fallido: exit 0 sin `pipefail` y exit 1 con `set -euo pipefail`.
 
-La prueba no demostrará tolerancia a producción ni disponibilidad continua. Los mecanismos de timeout, retry, backoff o circuit breaker no se inventarán en la aplicación base; si no existen, serán limitaciones reportadas.
+El experimento no demuestra tolerancia a producción ni disponibilidad continua. No se implementan timeout configurable, retry, backoff, circuit breaker, idempotency key ni reconciliación; no se agregaron mecanismos artificiales para la prueba.
 
 ## 12. Limitaciones conocidas
 
@@ -255,6 +258,7 @@ La prueba no demostrará tolerancia a producción ni disponibilidad continua. Lo
 - El health del Gateway no verifica por sí mismo todas las dependencias.
 - No hay métricas, tracing ni request ID distribuido.
 - Booking devuelve un 503 controlado ante caída de Inventory, pero no implementa timeout, retry o circuit breaker configurable.
-- No hay lockfile actual; las dependencias nuevas deben fijarse en un lockfile al implementarse.
-- El proyecto no incluye despliegue real ni evidencias remotas.
+- El proyecto no incluye base de datos ni persistencia durable; los reinicios de Inventory pierden sus holds.
+- El workflow remoto exitoso y la comprobación negativa tienen evidencias en GitHub Actions; el enlace del run fallido inicial no es verificable por responder 404.
+- La etapa CI de resiliencia se añadió después de esos runs; está validada localmente, pero todavía no tiene una ejecución remota.
 - Los resultados de rendimiento dependen del hardware del runner y no pueden extrapolarse a producción.

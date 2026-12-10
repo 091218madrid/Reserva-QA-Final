@@ -1,0 +1,3 @@
+﻿Controlled Bash pipeline test
+Baseline without pipefail exit code: 0
+With set -euo pipefail exit code: 1

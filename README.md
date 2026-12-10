@@ -80,9 +80,11 @@ Se permite usar Playwright, Pact, Jest/Vitest, Supertest, k6 y GitHub Actions, u
 
 ## QA automatizado y CI/CD
 
-El workflow [ci-cd.yml](.github/workflows/ci-cd.yml) se ejecuta en pull requests dirigidos a `main`, en push a `main` y manualmente desde GitHub Actions. Usa Ubuntu, Node.js 22, `npm ci`, Chromium de Playwright y k6 2.4.0. Ejecuta validación JavaScript, integración, contratos Pact, UI/E2E y k6 Smoke. Load se añade en push a `main`; Stress y Spike se seleccionan al lanzar el workflow manualmente. Cualquier fallo de una etapa obligatoria bloquea las etapas siguientes y deja el job fallido.
+El workflow [ci-cd.yml](.github/workflows/ci-cd.yml) se ejecuta en pull requests dirigidos a `main`, en push a `main` y manualmente desde GitHub Actions. Usa Ubuntu 24.04, Node.js 22, `npm ci`, Chromium de Playwright y k6 2.4.0. Ejecuta validación JavaScript, integración, resiliencia, contratos Pact, UI/E2E y k6 Smoke. Load se añade en push a `main`; Stress y Spike se seleccionan al lanzar el workflow manualmente. Los pasos de inspección k6 y Pact Provider que canalizan salida declaran `shell: bash` y `set -euo pipefail`. La comprobación controlada confirmó exit code 0 sin `pipefail` y 1 con `pipefail`; el workflow corregido todavía requiere una ejecución remota.
 
 Los reportes de una ejecución remota se publican como artifact `reserva360-run-<run_id>-attempt-<attempt>`. El directorio es único por run y attempt; no reutiliza evidencias del checkout ni altera las evidencias locales existentes. Los datos se aíslan mediante procesos y puertos reservados por cada suite. No se configura despliegue.
+
+Ejecuciones remotas comprobadas: [run exitoso 48464955537](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48464955537) y [Quality Gate negativo 48466660107](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48466660107). El enlace del run fallido inicial 48464537534 devuelve 404 y su causa no se pudo verificar.
 
 ### Ejecución local
 
@@ -93,6 +95,7 @@ npm ci
 npm run validate
 npx playwright install chromium
 npm run test:integration
+npm run test:resilience
 npm run test:contract:consumer
 npm run test:contract:provider
 npm run test:ui
@@ -108,6 +111,16 @@ npm run perf:spike
 ```
 
 Cada perfil k6 reinicia servicios reales. Las respuestas HTTP 409 sólo se consideran rechazos funcionales cuando el cuerpo reporta `ROOM_UNAVAILABLE`; errores de transporte, códigos inesperados y errores distintos permanecen como fallos/checks inesperados.
+
+### Resiliencia y recuperación
+
+`npm run test:resilience` (en Windows PowerShell, `npm.cmd run test:resilience`) inicia servicios reales en los puertos aislados 4701/4702. Verifica una reserva antes de la caída, el 503 controlado sin nueva reserva, la recuperación de Inventory y una reserva posterior sin reiniciar Booking. La corrida original fue 5/5, con readiness en 198.99 ms desde el arranque y 214.03 ms desde la interrupción.
+
+La reejecución de correcciones está en `qa-deliverables/08-final-corrections/run-2026-12-10/resilience/` (5/5; 260.08/277.28 ms). La comprobación previa al commit está en `qa-deliverables/07-resilience/local/` (5/5; 213.95 ms desde el arranque y 228.21 ms desde la interrupción). RES-05 pasa como caracterización, pero el criterio funcional de consistencia falla: al reiniciar Inventory, R101 vuelve a disponible mientras Booking conserva B0001. El defecto abierto [DEF-001](qa-deliverables/07-resilience/DEF-001.md) conserva severidad Alta y prioridad P1; no se modificó lógica de negocio.
+
+CTR-05 usa Pact para modelar GET R101 200 seguido de POST R101 404 `ROOM_NOT_FOUND`; Booking propaga el error y no registra una reserva. La prueba es un escenario contractual hipotético preparado por estado de proveedor, no un defecto observado en producción. La evidencia nueva está en `qa-deliverables/08-final-corrections/run-2026-12-10/contracts/`.
+
+Consulta el [informe final](qa-deliverables/FINAL-REPORT.md), la [auditoría final](qa-deliverables/FINAL-AUDIT.md), el [cumplimiento de rúbrica](qa-deliverables/rubric-compliance.md) y la [revisión final anterior](qa-deliverables/FINAL-REVIEW.md). La corrección de CI y el gate de resiliencia aún no cuentan con una ejecución remota de GitHub Actions.
 
 ### Subir el proyecto y ejecutar GitHub Actions
 
@@ -129,4 +142,4 @@ git push -u origin main
 
 ### Evidencia controlada de fallo
 
-La comprobación negativa se debe hacer en una rama temporal, nunca en `main`: parte de `main`, cambia temporalmente una expectativa de un caso de integración para que contradiga la respuesta real, y sube esa rama. En **Actions**, lanza `workflow_dispatch` para esa rama con perfil `none`. Verifica que `Integration tests` falla, que las etapas posteriores se omiten, que el run queda en estado fallido y que el artifact contiene el resultado Jest del run. No fusiones esa rama; restaura la expectativa, comprueba el diff y elimina la rama temporal después de descargar la evidencia. La comprobación remota no se ha ejecutado todavía.
+La comprobación negativa se ejecutó en la rama temporal `qa/negative-gate-demo`, nunca en `main`. El run [48466660107](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48466660107) falló intencionalmente en INT-01; Pact, UI y k6 se omitieron, y el artifact conservó el reporte Jest. No es un defecto de Reserva360 y la rama no debe fusionarse. Para repetirla: **Actions → Reserva360 CI → Run workflow**, seleccionar `qa/negative-gate-demo` y perfil `none`.
