@@ -26,8 +26,8 @@
 | PERF-04 Spike | REQ-05 | RSK-07 | k6 | 4 minutos, subida a 40 VUs en 5 s; sin errores técnicos observados | PASS — límites de datos documentados |
 | RES-01 Inventory caído | REQ-02, aprobado adicional | RSK-03 | Resiliencia | Booking responde 503 y no crea reserva confirmada | Planificado |
 | RES-02 Recuperación | REQ-02, aprobado adicional | RSK-03 | Resiliencia | Operación normal después de restablecer Inventory | Planificado |
-| CI-01 Quality Gates | REQ-06, REQ-07 | RSK-08 | GitHub Actions | Run 48464955537: gates secuenciales en `ubuntu-24.04`, integración, Pact, UI/E2E, Smoke y Load exitosos; comprobación negativa en rama temporal pendiente | PASS remoto verificado; negativo pendiente |
-| CI-02 Evidencias | REQ-06, REQ-08 | RSK-08 | GitHub Actions | Artifact `reserva360-run-48464955537-attempt-1` publicado; prueba de retención ante un gate fallido pendiente | PASS remoto verificado; negativo pendiente |
+| CI-01 Quality Gates | REQ-06, REQ-07 | RSK-08 | GitHub Actions | Run 48464955537 exitoso; run negativo 48466660107 falla sólo en INT-01, omite Pact/UI/k6 y marca fallido el job | PASS remoto y bloqueo negativo verificados |
+| CI-02 Evidencias | REQ-06, REQ-08 | RSK-08 | GitHub Actions | Artifacts publicados en los runs 48464955537 y 48466660107; el artifact negativo contiene `integration/jest-results.json` | PASS remoto verificado también ante fallo |
 | CI-03 Perfiles k6 condicionados | REQ-05, REQ-06 | RSK-07, RSK-08 | GitHub Actions | Run 48464955537: Smoke y Load exitosos; Stress/Spike se reservan al dispatch manual | PASS remoto verificado |
 
 ## Cobertura de requisitos

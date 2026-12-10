@@ -12,6 +12,7 @@ El pipeline valida el código entregado; no contiene despliegue. Mantiene un ún
 |---|---|
 | Exitoso | [Run 48464955537](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48464955537), push a `main`, commit `46c99920a352ce6df97aaee37d813458f05bcced`. GitHub confirma job `Quality gates` exitoso en `ubuntu-24.04`; integración, Pact Consumer/Provider, Playwright, Smoke y Load finalizaron correctamente. Artifact `reserva360-run-48464955537-attempt-1` publicado y disponible hasta el 2026-12-24. |
 | Fallido reportado | [Run 48464537534](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48464537534). El enlace proporcionado responde 404 en GitHub CLI y API y no aparece en la lista de ejecuciones accesibles. Se conserva como referencia reportada por el usuario; estado, causa y artifact no verificados independientemente. |
+| Negativo controlado | [Run 48466660107](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48466660107), `workflow_dispatch` en `qa/negative-gate-demo`, commit `7b46fa954e90b6e8ebab5f25442ddf63b52e9927`. INT-01 falló por la aserción intencional (esperaba 202, recibió 201); cinco casos pasaron. Pact, Playwright y k6 quedaron omitidos y el paso de artifact tuvo éxito. [Artifact 16364126250](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48466660107/artifacts/16364126250), `reserva360-run-48466660107-attempt-1`, contiene `integration/jest-results.json`; disponible hasta 2026-12-24. |
 
 ## Eventos y perfiles
 
@@ -107,12 +108,22 @@ Los 18 avisos moderados pertenecen al árbol de Jest usado para pruebas: `jest` 
 
 ## Comprobación negativa del pipeline
 
-La comprobación controlada se está preparando en `qa/negative-gate-demo`, basada en el commit verificado de `main`. La única mutación funcional de prueba será una expectativa de INT-01; no se modifica código de negocio ni se fusionará la rama. El resultado remoto y el artifact se registrarán aquí después de ejecutarse `workflow_dispatch`.
+La comprobación se ejecutó en la rama temporal `qa/negative-gate-demo`, creada desde el `main` limpio y sincronizado. Se cambió únicamente la expectativa HTTP de INT-01 de 201 a 202; el código de negocio no se modificó. Localmente, Jest dio 1 fallo intencional y 5 aprobados; el JSON quedó en `qa-deliverables/06-cicd/runs/local-negative-gate-demo/integration/jest-results.json` (ruta local ignorada por Git).
+
+En el [run 48466660107](https://github.com/091218madrid/Reserva-QA-Final/actions/runs/48466660107), GitHub reportó `Quality gates` como fallido específicamente en `Integration tests`. Consumer/Provider, instalación de Chromium, Playwright y los perfiles k6 fueron omitidos. `Upload reports and evidence for this run` finalizó correctamente; el artifact incluye el resultado JSON de Jest y el contexto/versiones k6. Esto verifica tanto el bloqueo del pipeline como la retención de evidencia.
+
+Para repetir el dispatch en GitHub: Actions → `Reserva360 CI` → `Run workflow`; seleccionar la rama `qa/negative-gate-demo`, dejar `extended_profile` en `none` y confirmar. Equivalente con GitHub CLI:
+
+```text
+gh workflow run ci-cd.yml --repo 091218madrid/Reserva-QA-Final --ref qa/negative-gate-demo --field extended_profile=none
+```
+
+La rama se conserva sólo como demostración y no debe fusionarse a `main`. El fallo es intencional y no representa un defecto de Reserva360.
 
 ## Limitaciones pendientes
 
 - El run exitoso verifica Ubuntu 24.04, Chromium de Playwright y los gates obligatorios en GitHub. Stress y Spike siguen disponibles sólo mediante dispatch manual.
 - El enlace del run fallido inicial no es accesible (404); no se puede corroborar su causa ni sus artifacts hasta disponer de un enlace válido.
-- La comprobación negativa deliberada sigue pendiente de ejecución remota y validación de sus pasos/artifact.
+- El run negativo confirma el bloqueo de los pasos posteriores y la publicación del artifact. Su branch contiene una aserción intencionalmente incompatible y no debe fusionarse.
 - Persisten 18 vulnerabilidades moderadas en dependencias de desarrollo de Jest; la auditoría de producción no reporta vulnerabilidades.
 - El pipeline no contiene despliegue ni requiere secretos.
